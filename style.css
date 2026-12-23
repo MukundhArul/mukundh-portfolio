@@ -10,8 +10,34 @@ header,nav,.brand,.actions,.primary,.secondary,footer,footer a,.caption,.status,
 header,footer,.caption{justify-content:space-between}
 header{height:98px;gap:24px}
 .brand{font:550 22px var(--serif);letter-spacing:-1.3px;gap:10px}
-.brand img{image-rendering:pixelated;transition:rotate .4s}
-.brand:hover img{rotate:-15deg}
+.brand-monitor{position:relative}
+.brand img{display:block;image-rendering:pixelated}
+@media(prefers-reduced-motion:no-preference){
+  /* Screen bounds in the 64px artwork: x 16–44, y 16–36. */
+  .brand-monitor::before,.brand-monitor::after{
+    content:"";position:absolute;inset:25% 29.6875% 42.1875% 25%;
+    border-radius:10%;opacity:0;pointer-events:none
+  }
+  .brand:is(:hover,:focus-visible) .brand-monitor::before{
+    background:#422e2a;animation:monitor-boot .68s ease-out
+  }
+  .brand:is(:hover,:focus-visible) .brand-monitor::after{
+    background:linear-gradient(transparent 35%,#ffbd8166 46%,#ffe3ae 50%,transparent 54%) 50% 50% / 100% 150% no-repeat;
+    animation:monitor-scan .68s ease-in-out
+  }
+  @keyframes monitor-boot{
+    0%,18%{opacity:1}
+    45%{opacity:.08}
+    55%{opacity:.32}
+    75%,100%{opacity:0}
+  }
+  @keyframes monitor-scan{
+    0%{opacity:0;transform:scaleX(.08)}
+    22%{opacity:1;transform:scaleX(1);background-position:50% 50%}
+    65%{opacity:.7}
+    100%{opacity:0;background-position:50% -70%}
+  }
+}
 
 form button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);transition:transform .5s}
 [data-theme=night] .lucide-sun,:root:not([data-theme=night]) .lucide-moon{display:none}

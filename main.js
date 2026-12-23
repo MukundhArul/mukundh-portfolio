@@ -48,6 +48,13 @@ dialog.onclick = event => {
   if(event.target === dialog) dialog.close()
 }
 const root = document.documentElement
+const stream = $('.glass-stream')
+const loadGlass = new IntersectionObserver(([entry]) => {
+  if(!entry.isIntersecting) return
+  loadGlass.disconnect()
+  import('./glass.js').then(({mountGlass}) => mountGlass(stream))
+}, {rootMargin:'500px'})
+loadGlass.observe(stream)
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const sky = $('.aurora')
 new ResizeObserver(([entry])=>{
@@ -68,15 +75,21 @@ $('#theme').onclick = event => {
       {duration:660,easing:'ease-out',pseudoElement:'::view-transition-new(root)'})
   })
 }
-const links = [...document.querySelectorAll('nav a')]
+const dock = $('.dock')
+const links = [...dock.querySelectorAll('a')]
+const sections = links.map(link => $(link.hash))
 function highlight(){
-  let current = links.findLast(a => $(a.hash).getBoundingClientRect().top <= innerHeight*.32) || links[0]
-  if(scrollY + innerHeight >= root.scrollHeight-2) current = links.at(-1)
+  const bottom = scrollY + innerHeight >= root.scrollHeight-2
+  const index = bottom ? links.length-1 : Math.max(0, sections.findLastIndex(section =>
+    section.getBoundingClientRect().top <= innerHeight*.32))
+  const current = links[index]
   if(current.hasAttribute('aria-current')) return
-  links.forEach(a=>a.removeAttribute('aria-current'))
+  dock.querySelector('[aria-current]')?.removeAttribute('aria-current')
   current.setAttribute('aria-current','location')
+  dock.style.setProperty('--index',index)
 }
 addEventListener('scroll', highlight, {passive:true})
+addEventListener('resize', highlight)
 highlight()
 
 
@@ -102,13 +115,16 @@ const reveals = new IntersectionObserver(entries=>{
   for(const {target,isIntersecting} of entries){
     if(!isIntersecting) continue
     reveals.unobserve(target)
+    target.classList.remove('awaiting-reveal')
     if(!reduced.matches) target.animate(
-      [{opacity:0,translate:'0 22px'},{opacity:1,translate:'0 0'}],
-      {duration:680,delay:80*(target.dataset.order||0),easing:'cubic-bezier(.18,.8,.24,1)',fill:'backwards'})
+      [{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],
+      {duration:520,delay:55*(target.dataset.order||0),easing:'cubic-bezier(.18,.8,.24,1)',fill:'backwards'})
   }
-},{rootMargin:'0px 0px -4% 0px'})
+},{rootMargin:'0px 0px 64px 0px'})
 for(const selector of ['.card','.columns>div','#awards details','#contact']){
   document.querySelectorAll(selector).forEach((el,i)=>{
+    // Set the initial state before the browser paints the first frame.
+    el.classList.add('awaiting-reveal')
     el.dataset.order = i
     reveals.observe(el)
   })
@@ -121,17 +137,26 @@ function showTime(){ $('time').textContent = clock.format(new Date()) }
 showTime()
 setInterval(showTime,10000)
 
-const dock = $('.dock')
 const controls = [...dock.children]
+let pointerFrame
 dock.onpointermove = event => {
   if(reduced.matches || event.pointerType !== 'mouse') return
-  for(const item of controls){
-    const box = item.getBoundingClientRect()
-    const distance = Math.abs(event.clientX - box.left - box.width/2)
-    item.style.setProperty('--lift',Math.max(0,1-distance/85)**2)
-  }
+  cancelAnimationFrame(pointerFrame)
+  pointerFrame = requestAnimationFrame(()=>{
+    const bounds = dock.getBoundingClientRect()
+    const centers = controls.map(item=>item.offsetLeft+item.offsetWidth/2)
+    const x = event.clientX-bounds.left
+    dock.style.setProperty('--light-x',x+'px')
+    controls.forEach((item,i)=>{
+      const strength = Math.max(0,1-Math.abs(x-centers[i])/80)
+      item.style.setProperty('--lift',strength ** 2)
+    })
+  })
 }
-dock.onpointerleave = () => controls.forEach(item=>item.style.removeProperty('--lift'))
+dock.onpointerleave = () => {
+  cancelAnimationFrame(pointerFrame)
+  controls.forEach(item=>item.style.removeProperty('--lift'))
+}
 
 
 

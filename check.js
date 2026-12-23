@@ -7,9 +7,20 @@ try{
 const p=await browser.newPage({viewport:{width:1366,height:900},deviceScaleFactor:.75})
 p.setDefaultTimeout(4500)
 p.on('pageerror',console.error)
+await p.addInitScript(()=>{
+  window.cardFrames=[]
+  function sample(){
+    const card=document.querySelector('.card')
+    if(card) window.cardFrames.push(Number(getComputedStyle(card).opacity))
+    if(window.cardFrames.length<90) requestAnimationFrame(sample)
+  }
+  requestAnimationFrame(sample)
+})
 await p.goto('http://127.0.0.1:4192/')
 await p.waitForSelector('.card')
 await p.waitForTimeout(2100)
+const frames=await p.evaluate(()=>window.cardFrames)
+assert.ok(frames.length && frames.every((opacity,i)=>i===0 || opacity>=frames[i-1]),'Cards must not flash before fading in')
 await p.evaluate(()=>scrollTo({top:document.body.scrollHeight,behavior:'instant'}));await p.waitForTimeout(1200);await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await p.waitForTimeout(1100);await p.screenshot({path:'test-results/desktop.png',fullPage:false})
 await p.click('nav a[href="#work"]')
 await p.waitForTimeout(1100)
@@ -53,11 +64,17 @@ await p.emulateMedia({reducedMotion:'reduce'})
 for(const id of ['work','about','awards','contact','home']){
   await p.click('nav a[href="#'+id+'"]')
   await p.waitForTimeout(100)
-  console.log(id,await p.locator('nav [aria-current]').getAttribute('href'))
+  assert.equal(await p.locator('nav [aria-current]').getAttribute('href'),'#'+id)
+  const offset=await p.locator('.dock').evaluate(nav=>{
+    const transform=getComputedStyle(nav,'::after').transform
+    return new DOMMatrix(transform).m41 - nav.querySelector('[aria-current]').offsetLeft + nav.firstElementChild.offsetLeft
+  })
+  assert.ok(Math.abs(offset)<1,'Dock highlight should align with '+id)
 }
 for(let width of [320,375,590,801,1024,390]){
 await p.setViewportSize({width,height:860})
-console.log(width,await p.evaluate(()=>document.documentElement.scrollWidth))
+assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width)
+assert.ok(await p.locator('.dock').evaluate(el=>el.getBoundingClientRect().left>=0))
 }
 await p.mouse.move(0,0);await p.screenshot({path:'test-results/mobile.png'})
 await p.locator('#activity').screenshot({path:'test-results/heat-mobile.png'})

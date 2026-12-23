@@ -10,7 +10,7 @@ header,nav,.brand,.actions,.primary,.secondary,footer,footer a,.caption,.status,
 header,footer,.caption{justify-content:space-between}
 header{height:98px;gap:24px}
 .brand{font:550 22px var(--serif);letter-spacing:-1.3px;gap:10px}
-.brand img{transition:rotate .4s}
+.brand img{image-rendering:pixelated;transition:rotate .4s}
 .brand:hover img{rotate:-15deg}
 
 form button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);transition:transform .5s}
@@ -192,7 +192,7 @@ footer{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 @media(max-width:800px){
   .status{margin:auto}
   .brand{font-size:19px;gap:6px}
-  .brand img{width:37px;height:37px}
+  .brand img{width:44px;height:44px}
   .clock{font-size:12px;gap:5px}
   .cards{gap:24px}
 }

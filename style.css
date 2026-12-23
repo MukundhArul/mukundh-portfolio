@@ -18,10 +18,10 @@ header{height:98px;gap:24px}
     content:"";position:absolute;inset:25% 29.6875% 42.1875% 25%;
     border-radius:10%;opacity:0;pointer-events:none
   }
-  .brand:is(:hover,:focus-visible) .brand-monitor::before{
+  .brand-monitor.booting::before{
     background:#422e2a;animation:monitor-boot .68s ease-out
   }
-  .brand:is(:hover,:focus-visible) .brand-monitor::after{
+  .brand-monitor.booting::after{
     background:linear-gradient(transparent 35%,#ffbd8166 46%,#ffe3ae 50%,transparent 54%) 50% 50% / 100% 150% no-repeat;
     animation:monitor-scan .68s ease-in-out
   }

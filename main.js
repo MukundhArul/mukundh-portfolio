@@ -8,6 +8,29 @@ import './style.css'
 import './heatmap.js'
 
 const $ = selector => document.querySelector(selector)
+
+const brand = $('.brand')
+const monitor = $('.brand-monitor')
+const logo = monitor.querySelector('img')
+function bootLogo() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  monitor.classList.remove('booting')
+  // Flush the previous animation so a second tap can restart it immediately.
+  monitor.getAnimations({subtree:true})
+  monitor.classList.add('booting')
+}
+if (logo.complete) bootLogo()
+else logo.addEventListener('load', bootLogo, {once:true})
+brand.addEventListener('pointerenter', event => {
+  if (event.pointerType === 'mouse') bootLogo()
+})
+brand.addEventListener('pointerup', event => {
+  if (event.pointerType !== 'mouse' && event.isPrimary) bootLogo()
+})
+brand.addEventListener('focus', () => {
+  if (brand.matches(':focus-visible')) bootLogo()
+})
+
 const projects = [
   {name:'Slot',label:'Offline planner & focus timer',date:'Dec 2026',preview:'slot',alt:'Slot’s weekly time-blocking calendar and notebook in the paper theme',
    stack:['Tauri 2','React','TypeScript','Vite','Tailwind CSS'],

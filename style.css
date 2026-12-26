@@ -82,7 +82,8 @@ h3{font-size:28px;letter-spacing:-1px}
 footer{padding:28px 0;font-size:15px}
 footer a{gap:8px}
 dialog{width:min(440px,90vw);border:none;background:var(--paper);color:var(--ink);padding:0;border-radius:24px}
-dialog[open]{animation:arrive .35s both}
+dialog[open]{animation:open-project .16s ease-out}
+@keyframes open-project{from{translate:0 6px}}
 dialog::backdrop{background:#29180f85;backdrop-filter:blur(6px)}
 
 form button{position:absolute;right:12px;top:12px;background:var(--paper)}
@@ -301,6 +302,7 @@ footer{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 .card .slot{--tint:var(--honey)}
 .nyx{--tint:var(--peach)}
 .card .tether{--tint:var(--sage)}
+dialog .scene.tether{aspect-ratio:3/2}
 .card .scene,dialog .nyx{
   background:radial-gradient(#50342121 1px,transparent 1px) center/16px 16px,
     radial-gradient(ellipse at 50% 66%,var(--cream),transparent 78%),var(--tint)

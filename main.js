@@ -54,10 +54,22 @@ projects.forEach(({name,label,preview,alt,stack,story,date,link}) => {
     ? `<span class="sprite" role="img" aria-label="${alt}"></span>`
     : `<img src="/previews/${preview}.svg" alt="">`
   card.innerHTML = `<div class="scene ${preview}">${media}</div><div class="caption"><div><h3>${name}</h3>${label}</div><i data-lucide="arrow-up-right"></i></div>`
+  // Keep one decoded preview per project. Nyx reuses the card's sprite sheet.
+  const artwork = card.querySelector('.scene').firstElementChild.cloneNode()
+  if (preview !== 'nyx') {
+    artwork.alt = alt
+    artwork.fetchPriority = 'low'
+    artwork.src = `/previews/${preview}.png`
+    artwork.decode().catch(() => {}) // Retry failed requests when opened.
+  }
   card.onclick = () => {
     const scene = $('dialog .scene')
     scene.className = 'scene ' + preview
-    scene.innerHTML = preview === 'nyx' ? media : `<img src="/previews/${preview}.png" alt="${alt}">`
+    if (artwork instanceof HTMLImageElement) {
+      artwork.fetchPriority = 'high'
+      if (artwork.complete && !artwork.naturalWidth) artwork.src = artwork.src
+    }
+    scene.replaceChildren(artwork)
     $('#title').textContent = name
     storyPanel.innerHTML = `<small>${date}</small><div class="tags">${tags(stack)}</div>
       ${story.map(text=>`<p>${text}</p>`).join('')}

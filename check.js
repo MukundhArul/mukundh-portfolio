@@ -46,16 +46,22 @@ await p.waitForTimeout(1000)
 await p.locator('.nyx-hero img').evaluate(img=>img.decode())
 const [download]=await Promise.all([p.waitForEvent('download'),p.click('a[download]')])
 console.log(download.suggestedFilename(),await download.failure())
+const previewRequests=[]
+p.on('request',request=>{
+  if (/\/previews\/(slot|tether)\.png$/.test(request.url())) previewRequests.push(request.url())
+})
 for(let i of [0,1,2]){
 await p.locator('.card').nth(i).click()
 if(i!==1){
   const photo=p.locator('dialog .scene img')
+  assert.ok(await photo.evaluate(img=>img.complete && img.naturalWidth>0))
   await photo.evaluate(img=>img.decode())
   assert.equal(await photo.getAttribute('src'),i===0?'/previews/slot.png':'/previews/tether.png')
 }
 console.log(await p.locator('dialog .scene').getAttribute('class'),await p.locator('#story a').getAttribute('href'))
 await p.keyboard.press('Escape')
 }
+assert.deepEqual(previewRequests, [], 'Opening a project should reuse its preloaded screenshot')
 await p.locator('summary').nth(1).click()
 await p.click('#copy')
 await p.waitForTimeout(250)
